@@ -1,0 +1,27 @@
+﻿name: D13 tests
+on:
+  push:
+    paths: ['D13T1/**', 'D13T2/**', '.github/workflows/d13-ci.yml']
+  pull_request:
+    paths: ['D13T1/**', 'D13T2/**']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [D13T1, D13T2]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: ${{ matrix.project }}/pom.xml
+      - run: mvn -B verify
+      - name: Run app (5,000 records) and show timings
+        run: java -jar target/catalogue-*.jar
