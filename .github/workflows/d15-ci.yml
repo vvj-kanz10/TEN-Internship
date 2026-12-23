@@ -1,0 +1,28 @@
+name: D15 tests
+on:
+  push:
+    paths: ['D15T1/**', 'D15T2/**', '.github/workflows/d15-ci.yml']
+  pull_request:
+    paths: ['D15T1/**', 'D15T2/**']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [D15T1, D15T2]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: ${{ matrix.project }}/pom.xml
+      - run: mvn -B verify
+      - name: Run app (15,000 records) and show timings
+        if: matrix.project == 'D15T1'
+        run: java -jar target/catalogue-d15t1.jar
