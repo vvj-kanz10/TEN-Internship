@@ -24,4 +24,4 @@ jobs:
           cache-dependency-path: ${{ matrix.project }}/pom.xml
       - run: mvn -B verify
       - name: Run app (65,000 records) and show timings
-        run: java -jar target/attendance-*.jar
+        run: java -jar target/finance-*.jar
